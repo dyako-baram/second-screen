@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    name: macOS host and desktop
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: desktop
+        run: npm ci
+
+      - name: Audit frontend dependencies
+        working-directory: desktop
+        run: npm audit --audit-level=high
+
+      - name: Build frontend
+        working-directory: desktop
+        run: npm run build
+
+      - name: Install stable Rust tools
+        run: rustup toolchain install stable --profile minimal --component rustfmt
+
+      - name: Check Rust formatting
+        run: |
+          cargo +stable fmt --manifest-path host/Cargo.toml -- --check
+          cargo +stable fmt --manifest-path desktop/src-tauri/Cargo.toml -- --check
+
+      - name: Test host protocol and capture helpers
+        run: cargo +stable test --locked --manifest-path host/Cargo.toml
+
+      - name: Test Tauri desktop backend
+        run: cargo +stable test --locked --manifest-path desktop/src-tauri/Cargo.toml
+
+  android:
+    name: Android client
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Run unit tests and build debug APK
+        run: ./gradlew --no-daemon :android:app:testDebugUnitTest :android:app:assembleDebug

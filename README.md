@@ -15,6 +15,8 @@ The project is in early development. macOS mirroring to the Samsung Galaxy Tab S
 
 The project is distributed under the [MIT License](LICENSE).
 
+Changes are checked by the [GitHub Actions CI workflow](.github/workflows/ci.yml). See [CONTRIBUTING.md](CONTRIBUTING.md) for local build and test commands and [SECURITY.md](SECURITY.md) for private vulnerability reports.
+
 The Tauri app manages the Rust host as a child process and sends it a graceful stop command. The host closes active streams so input cleanup can release a held pointer or S Pen button; the desktop waits up to five seconds before a forced-stop fallback. The host's macOS capture bridge is Objective-C around public ScreenCaptureKit, VideoToolbox, and CoreGraphics APIs; Rust owns networking, TLS, protocol, timestamps, and packetization. This uses Xcode Command Line Tools and does not require full Xcode. Windows is a separate, not-yet-implemented host.
 
 The Android client is native Kotlin and calls Android's `MediaCodec` API directly. C++ through the NDK would still have to call the same platform codec API, and profiling has not shown a pixel-processing hot path that benefits from native code, so the Android pipeline currently has no NDK layer.

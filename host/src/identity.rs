@@ -176,3 +176,100 @@ fn format_fingerprint(certificate_der: &[u8]) -> String {
         .collect::<Vec<_>>()
         .join(":")
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::{AtomicU64, Ordering};
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    struct TestDirectory(PathBuf);
+
+    impl TestDirectory {
+        fn new() -> Self {
+            static NEXT_DIRECTORY_ID: AtomicU64 = AtomicU64::new(0);
+            let nonce = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .expect("system clock must be after the Unix epoch")
+                .as_nanos();
+            let path = std::env::temp_dir().join(format!(
+                "second-screen-identity-{}-{nonce}-{}",
+                std::process::id(),
+                NEXT_DIRECTORY_ID.fetch_add(1, Ordering::Relaxed)
+            ));
+            fs::create_dir_all(&path).expect("create isolated identity test directory");
+            Self(path)
+        }
+    }
+
+    impl Drop for TestDirectory {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn identity_is_stable_and_private_across_restarts() {
+        let directory = TestDirectory::new();
+        let first = load_or_create(&directory.0).expect("create host identity");
+        let second = load_or_create(&directory.0).expect("load host identity");
+
+        assert_eq!(first.fingerprint, second.fingerprint);
+        assert_eq!(first.pairing_code, second.pairing_code);
+        assert_eq!(first.pairing_code.len(), 12);
+        assert!(first.pairing_code.bytes().all(|byte| byte.is_ascii_digit()));
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(
+                fs::metadata(&directory.0).unwrap().permissions().mode() & 0o777,
+                0o700
+            );
+            for path in [
+                first.certificate_path,
+                first.private_key_path,
+                first.pairing_key_path,
+            ] {
+                assert_eq!(
+                    fs::metadata(path).unwrap().permissions().mode() & 0o777,
+                    0o600
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn rotating_pairing_code_preserves_certificate_and_replaces_authorization() {
+        let directory = TestDirectory::new();
+        let first = load_or_create(&directory.0).expect("create host identity");
+        let fingerprint = first.fingerprint;
+        let previous_code = first.pairing_code;
+
+        let rotated_code =
+            rotate_pairing_key(&first.pairing_key_path).expect("rotate pairing code");
+        let second = load_or_create(&directory.0).expect("reload rotated identity");
+
+        assert_ne!(rotated_code, previous_code);
+        assert_eq!(rotated_code, second.pairing_code);
+        assert_eq!(fingerprint, second.fingerprint);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn refuses_a_symlinked_identity_directory() {
+        use std::os::unix::fs::symlink;
+
+        let directory = TestDirectory::new();
+        let target = directory.0.join("target");
+        let linked = directory.0.join("linked");
+        fs::create_dir(&target).expect("create target directory");
+        symlink(&target, &linked).expect("create directory symlink");
+
+        let error = match load_or_create(&linked) {
+            Ok(_) => panic!("must reject identity directory symlink"),
+            Err(error) => error,
+        };
+        assert_eq!(error.kind(), io::ErrorKind::PermissionDenied);
+    }
+}
