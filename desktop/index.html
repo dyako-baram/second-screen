@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#11161c" />
+    <title>Second Screen</title>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand-mark" aria-hidden="true"><span></span><span></span></div>
+        <div>
+          <p class="eyebrow">DISPLAY LINK</p>
+          <h1>Second Screen</h1>
+        </div>
+        <div class="status-pill" id="statusPill"><i></i><span>Host stopped</span></div>
+      </header>
+
+      <section class="hero">
+        <div>
+          <p class="eyebrow">MAC HOST</p>
+          <h2>Make room for more.</h2>
+          <p class="hero-copy">Mirror this display to your Galaxy Tab. Capture and encode stay on the Mac GPU.</p>
+        </div>
+        <div class="display-art" aria-hidden="true">
+          <div class="monitor monitor-back"></div>
+          <div class="monitor monitor-front"><div class="screen-glow"></div><div class="screen-line"></div></div>
+          <div class="tablet-art"><div></div></div>
+          <div class="link-dot"></div>
+        </div>
+      </section>
+
+      <div class="content-grid">
+        <section class="card mode-card">
+          <div class="card-heading">
+            <div><p class="eyebrow">DISPLAY MODE</p><h3>What the tablet shows</h3></div>
+            <span class="mode-chip">MIRROR</span>
+          </div>
+          <label class="mode-option selected">
+            <input type="radio" name="mode" value="mirror" checked />
+            <span class="radio-mark"></span>
+            <span class="mode-text"><strong>Mirror Mac display</strong><small>Stream the primary display to your tablet.</small></span>
+            <span class="mode-state">READY</span>
+          </label>
+          <label class="mode-option unavailable" title="macOS has no supported public API for creating a virtual display in this prototype.">
+            <input type="radio" name="mode" value="extend" disabled />
+            <span class="radio-mark"></span>
+            <span class="mode-text"><strong>Extend desktop</strong><small>Needs a supported virtual display driver.</small></span>
+            <span class="mode-state">LATER</span>
+          </label>
+          <div class="mode-note"><span class="note-icon">i</span><span>Extend mode is gated on a public, distributable macOS virtual display path.</span></div>
+        </section>
+
+        <section class="card link-card">
+          <div class="card-heading">
+            <div><p class="eyebrow">CONNECTION</p><h3>Tablet link</h3></div>
+            <span class="signal-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+          </div>
+          <label class="toggle-row" for="wifiMode">
+            <span><strong>Discover over Wi-Fi</strong><small>Same local network, no ADB tunnel.</small></span>
+            <span class="switch"><input id="wifiMode" type="checkbox" checked /><i></i></span>
+          </label>
+          <div class="connection-state" id="connectionState">
+            <span class="connection-light"></span>
+            <span id="connectionText">Start the host to make it discoverable.</span>
+          </div>
+          <div class="pairing-details">
+            <div class="pairing-value"><span>Host SHA-256 fingerprint</span><code id="tlsFingerprint">Start the app to create a host identity.</code></div>
+            <div class="pairing-value"><span>Tablet pairing code</span><code id="pairingCode">────────────</code></div>
+            <p>Compare the fingerprint with the tablet prompt, then enter the 12-digit code there. The code authorizes screen video and pen input. macOS Accessibility access is also required to forward touch and pen input. Keep the code private.</p>
+            <button id="rotatePairingCode" class="secondary-button" type="button">Rotate pairing code</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="card quality-card">
+        <div class="card-heading quality-heading">
+          <div><p class="eyebrow">STREAM SETTINGS</p><h3>Balance detail and motion</h3></div>
+          <span class="gpu-tag"><b></b> HARDWARE H.264</span>
+        </div>
+        <div class="settings-grid">
+          <label class="setting"><span>Maximum width</span><div class="input-wrap"><input id="maxWidth" type="number" min="2" max="8192" step="2" value="960" /><em>px</em></div></label>
+          <label class="setting"><span>Maximum height</span><div class="input-wrap"><input id="maxHeight" type="number" min="2" max="8192" step="2" value="624" /><em>px</em></div></label>
+          <label class="setting"><span>Capture target</span><div class="input-wrap select-wrap"><select id="fps"><option value="60" selected>60 fps</option><option value="90">90 fps</option><option value="120">120 fps</option></select></div></label>
+          <label class="setting"><span>Bitrate</span><div class="input-wrap"><input id="bitrateMbps" type="number" min="0.1" max="100" step="0.1" value="2.5" /><em>Mbps</em></div></label>
+        </div>
+        <p class="settings-hint">The stream cannot exceed the active Mac display refresh rate. Resolution values are maximums; capture keeps the source aspect ratio.</p>
+      </section>
+
+      <footer class="footer">
+        <div class="footer-status"><span class="footer-light" id="footerLight"></span><span id="hostMessage">Ready to start the Mac capture host.</span></div>
+        <button id="startButton" class="primary-button"><span class="button-icon">▶</span><span>Start mirroring</span></button>
+      </footer>
+      <details class="diagnostics">
+        <summary>Host diagnostics</summary>
+        <pre id="hostLog"></pre>
+      </details>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

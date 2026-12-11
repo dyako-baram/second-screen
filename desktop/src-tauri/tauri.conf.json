@@ -1,0 +1,49 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Second Screen",
+  "version": "0.1.0",
+  "identifier": "dev.secondscreen.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Second Screen",
+        "width": 760,
+        "height": 600,
+        "minWidth": 620,
+        "minHeight": 520,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "dmg"],
+    "macOS": {
+      "minimumSystemVersion": "12.3"
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns"
+    ],
+    "resources": {
+      "../../host/target/release/Second Screen Host.app": "Second Screen Host.app",
+      "../../LICENSE": "LICENSE.txt",
+      "../../docs/PRIVACY.md": "PRIVACY.md",
+      "../../docs/THIRD_PARTY_LICENSES.md": "THIRD_PARTY_LICENSES.md",
+      "../../docs/THIRD_PARTY_LICENSES.txt": "THIRD_PARTY_LICENSES.txt"
+    },
+    "category": "Utility",
+    "shortDescription": "Use an Android tablet as a second screen"
+  }
+}

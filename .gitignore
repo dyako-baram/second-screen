@@ -1,0 +1,25 @@
+.gradle/
+.kotlin/
+**/build/
+target/
+node_modules/
+desktop/dist/
+coverage/
+local.properties
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local distribution-signing material; keep release keys outside the workspace.
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.mobileprovision
+key.properties
+AuthKey_*.p8
+.env
+.env.*
+!.env.example
+
